@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5BA6D6">
+  <title>GO VIRAL — Follower Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=8">
+</head>
+<body data-stage="home">
+  <!-- Header: Tone-on-tone camaïeu on Home/Lobby/Podium; calm neutral utility strip in Gameplay so zero color clash -->
+  <header class="brand-band">
+    <div class="brand-band-inner toolbar">
+      <button type="button" id="brand-home-btn" class="brand-logo-btn" aria-label="Go Viral">
+        <img
+          id="header-logo-img"
+          src="/assets/logo-sky.png"
+          alt="Go Viral"
+          width="700"
+          height="372"
+          fetchpriority="high"
+        >
+      </button>
+
+      <button type="button" id="game-room-chip" class="neutral-pill" hidden aria-label="Show room code and QR invite">
+        <span class="neutral-pill-label">ROOM</span>
+        <span id="game-room-code" class="neutral-pill-code">----</span>
+      </button>
+
+      <div class="topbar-controls">
+        <button type="button" id="room-pill-btn" class="band-pill" hidden aria-label="Show room code and QR invite">
+          <span class="band-pill-label">ROOM</span>
+          <span id="topbar-room-code" class="band-pill-code">----</span>
+        </button>
+
+        <button type="button" id="finish-game-btn" class="neutral-pill neutral-pill--end" hidden>
+          End Game
+        </button>
+
+        <button type="button" id="sound-toggle-btn" class="band-icon-btn" aria-label="Mute sound effects">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/>
+          </svg>
+          <svg id="sound-icon-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" hidden>
+            <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 4v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="shell">
+    <div id="event-toast" class="event-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- VIEW 1: HOME (Single Dominant Color: Matte Sky + Warm Neutral) -->
+    <section id="view-home" class="view">
+      <div class="card-back card-back--sky">
+        <div class="card-back-frame">
+          <span class="poster-kicker">3 TO 6 PLAYERS · COMPANION APP</span>
+          <h1 class="poster-title">COUNT EVERY FOLLOWER.</h1>
+          <p class="poster-copy">
+            Pick your creator archetype, start at 1,000 followers, and race to the top of the feed.
+          </p>
+          <div class="poster-logo">
+            <img
+              src="/assets/logo-sky.png"
+              alt="Go Viral"
+              width="700"
+              height="372"
+              fetchpriority="high"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Active session banner -->
+      <div id="resume-banner" class="quiet-banner" hidden>
+        <div>
+          <span class="meta-label">ACTIVE GAME</span>
+          <p id="resume-room-label" class="resume-title">Room ABCD</p>
+        </div>
+        <div class="resume-actions">
+          <button type="button" id="resume-btn" class="btn btn--carmine btn--sm">Rejoin</button>
+          <button type="button" id="dismiss-resume-btn" class="btn btn--neutral btn--sm">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="entry-grid">
+        <!-- Primary Card: Create Game (Single Featured Theme) -->
+        <section class="viral-card viral-card--featured" style="--card-color: var(--brand-sky);" aria-labelledby="create-card-heading">
+          <div class="viral-card-frame">
+            <div class="viral-card-body">
+              <span class="meta-label">HOST</span>
+              <h2 id="create-card-heading" class="section-heading section-heading--themed">NEW GAME</h2>
+              <p class="section-copy">Create a room code and invite 3 to 6 players on their phones.</p>
+
+              <form id="create-room-form" class="stack-form">
+                <div class="field">
+                  <label for="host-name-input">Your channel name</label>
+                  <input
+                    id="host-name-input"
+                    name="name"
+                    type="text"
+                    maxlength="20"
+                    placeholder="@YourChannel"
+                    required
+                  >
+                </div>
+                <button type="submit" class="btn btn--carmine btn--block">
+                  Create Game
+                </button>
+              </form>
+            </div>
+            <div class="viral-card-band">
+              <strong>Start line:</strong> Everyone begins at 1,000 followers.
+            </div>
+          </div>
+        </section>
+
+        <!-- Secondary Card: Join Game (Calm Neutral so it doesn't fight Create Game) -->
+        <section class="viral-card viral-card--quiet" aria-labelledby="join-card-heading">
+          <div class="viral-card-frame">
+            <div class="viral-card-body">
+              <span class="meta-label">PLAYER</span>
+              <h2 id="join-card-heading" class="section-heading">JOIN A GAME</h2>
+              <p class="section-copy">Enter the 4-letter room code or scan the host's QR code.</p>
+
+              <form id="join-room-form" class="stack-form">
+                <div class="field">
+                  <label for="join-code-input">Room code</label>
+                  <input
+                    id="join-code-input"
+                    name="code"
+                    class="code-input"
+                    type="text"
+                    maxlength="4"
+                    placeholder="ABCD"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    required
+                  >
+                </div>
+                <div class="field">
+                  <label for="join-name-input">Your channel name</label>
+                  <input
+                    id="join-name-input"
+                    name="name"
+                    type="text"
+                    maxlength="20"
+                    placeholder="@YourChannel"
+                    required
+                  >
+                </div>
+                <button type="submit" class="btn btn--sky-solid btn--block">
+                  Join Game
+                </button>
+              </form>
+            </div>
+            <div class="viral-card-band viral-card-band--quiet">
+              <strong>Quick join:</strong> Scan the QR code on the host's screen.
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LOBBY -->
+    <section id="view-lobby" class="view" hidden>
+      <!-- Room Code Hero Card (Single Lead Theme: Matte Sky) -->
+      <section class="viral-card viral-card--featured" style="--card-color: var(--brand-sky);" aria-labelledby="lobby-code-heading">
+        <div class="viral-card-frame">
+          <div class="viral-card-body viral-card-body--center">
+            <span id="lobby-code-heading" class="meta-label">ROOM CODE</span>
+            <div class="lobby-huge-code" id="lobby-room-code">----</div>
+            <p class="section-copy">Share this code or let players scan the QR code to join.</p>
+
+            <div class="centered-actions">
+              <button type="button" id="open-qr-btn" class="btn btn--sky-solid">
+                Show QR Code
+              </button>
+              <button type="button" id="leave-lobby-btn" class="btn btn--neutral">
+                Leave
+              </button>
+            </div>
+
+            <div class="handle-inline-form">
+              <label for="lobby-handle-input" class="sr-only">Channel name</label>
+              <input
+                id="lobby-handle-input"
+                type="text"
+                maxlength="20"
+                placeholder="@YourChannel"
+              >
+              <button type="button" id="save-handle-btn" class="btn btn--neutral btn--sm">Rename</button>
+            </div>
+          </div>
+          <div class="viral-card-band">
+            <strong>Lobby:</strong> <span id="lobby-player-count">1 / 6 creators</span> · Everyone starts at 1,000 followers.
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 Creator Archetype Playing Cards (Matte Print Inks) -->
+      <section class="section-block" aria-labelledby="archetype-heading">
+        <div class="section-head-row">
+          <h2 id="archetype-heading" class="section-heading section-heading--sm">PICK YOUR CREATOR</h2>
+          <span class="meta-label">UNIQUE PER PLAYER</span>
+        </div>
+        <div id="character-grid" class="character-grid"></div>
+      </section>
+
+      <!-- Connected Creators Card (Calm Neutral Frame + Single Carmine Start CTA) -->
+      <section class="viral-card viral-card--quiet" aria-labelledby="roster-heading">
+        <div class="viral-card-frame">
+          <div class="viral-card-body">
+            <div class="section-head-row">
+              <h2 id="roster-heading" class="section-heading section-heading--sm">CREATORS IN ROOM</h2>
+              <div id="host-bot-controls" hidden>
+                <button type="button" id="add-bot-btn" class="btn btn--neutral btn--xs">+ Add Bot</button>
+              </div>
+            </div>
+
+            <ul id="lobby-roster-list" class="roster-list"></ul>
+
+            <div id="lobby-host-footer" class="lobby-launch-area" hidden>
+              <p id="lobby-ready-hint" class="lobby-status-line"></p>
+              <button type="button" id="start-game-btn" class="btn btn--carmine btn--block btn--lg">
+                Start Game
+              </button>
+            </div>
+            <p id="lobby-guest-footer" class="lobby-status-line" hidden>
+              Waiting for the host to launch the game…
+            </p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 3: GAMEPLAY (100% Monochrome around YOUR Character + Calm Neutrals) -->
+    <section id="view-game" class="view" hidden>
+      <!-- Hero Follower Counter Card (The ONLY colored-frame card on screen!) -->
+      <article id="my-creator-card" class="viral-card viral-card--featured hero-counter-card">
+        <div class="viral-card-frame">
+          <div class="viral-card-body hero-counter-body">
+            <div class="hero-card-topline">
+              <span id="my-archetype-pill" class="hero-archetype-pill">CREATOR</span>
+              <span id="my-rank-badge" class="hero-rank-tag">#1 Leader</span>
+            </div>
+
+            <div id="my-avatar-wrap" class="hero-creator-avatar" aria-hidden="true"></div>
+            <h2 id="my-channel-title" class="hero-channel-name">@CREATOR</h2>
+
+            <div id="odometer-display" class="odometer" role="timer" aria-live="polite" aria-label="1,000 followers"></div>
+            <p class="hero-followers-label">followers</p>
+
+            <p id="delta-pop" class="hero-impact-line" aria-live="off">1,000 starting followers</p>
+          </div>
+
+          <div class="viral-card-band hero-milestone-band">
+            <div class="milestone-band-copy">
+              <strong id="current-trophy-label">Next milestone:</strong>
+              <span id="next-trophy-label">Bronze Button at 2,500 followers.</span>
+            </div>
+            <div class="milestone-bar" role="progressbar" id="milestone-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+              <div id="milestone-fill" class="milestone-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Calm Tactile Controls (1 Colored Fill Button + Clean Neutral Secondary Controls) -->
+      <section id="controls-panel" class="controls-box" aria-label="Follower controls">
+        <div class="quick-deltas-grid">
+          <button type="button" class="delta-btn delta-btn--loss" data-delta="-100">
+            <span class="delta-num">−100</span>
+          </button>
+          <button type="button" class="delta-btn" data-delta="100">
+            <span class="delta-num">+100</span>
+          </button>
+          <button type="button" class="delta-btn" data-delta="300">
+            <span class="delta-num">+300</span>
+          </button>
+          <button type="button" class="delta-btn delta-btn--char" data-delta="500">
+            <span class="delta-num">+500</span>
+          </button>
+        </div>
+
+        <div class="secondary-controls-row">
+          <button type="button" id="open-custom-delta-btn" class="btn btn--neutral btn--flex">
+            +/− Custom Amount
+          </button>
+          <button type="button" id="undo-btn" class="btn btn--neutral" disabled>
+            Undo
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Ranking (Calm Neutral Frame — only small color pills per player) -->
+      <section class="viral-card viral-card--quiet" aria-labelledby="standings-heading">
+        <div class="viral-card-frame">
+          <div class="viral-card-body">
+            <div class="section-head-row">
+              <h2 id="standings-heading" class="section-heading section-heading--sm">LIVE RANKING</h2>
+              <span id="standings-gap-hint" class="meta-label">REAL TIME</span>
+            </div>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Milestones & Channel History (Calm Neutral Frames — Zero Clash) -->
+      <div class="bottom-panels-grid">
+        <section id="milestones-panel" class="viral-card viral-card--quiet" aria-labelledby="trophies-heading">
+          <div class="viral-card-frame">
+            <div class="viral-card-body">
+              <div class="section-head-row">
+                <h2 id="trophies-heading" class="section-heading section-heading--sm">MILESTONES</h2>
+                <span id="trophy-count-label" class="meta-label">0 / 5</span>
+              </div>
+              <ul id="trophies-list" class="trophies-grid"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="history-panel" class="viral-card viral-card--quiet" aria-labelledby="history-heading">
+          <div class="viral-card-frame">
+            <div class="viral-card-body">
+              <div class="section-head-row">
+                <h2 id="history-heading" class="section-heading section-heading--sm">HISTORY</h2>
+                <span class="meta-label">RECENT</span>
+              </div>
+              <ul id="history-list" class="history-list"></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FINAL PODIUM (Matte Event-Card Plum + Calm Neutrals) -->
+    <section id="view-podium" class="view" hidden>
+      <div class="card-back card-back--plum">
+        <div class="card-back-frame">
+          <span class="poster-kicker">FINAL STANDINGS</span>
+          <h2 id="winner-headline" class="poster-title">@CREATOR GOES VIRAL</h2>
+          <p id="winner-subline" class="poster-copy">Crowned #1 Creator</p>
+          <div class="poster-logo">
+            <img
+              src="/assets/logo-pink.png"
+              alt="Go Viral"
+              width="678"
+              height="362"
+            >
+          </div>
+        </div>
+      </div>
+
+      <div id="podium-top3" class="podium-cards"></div>
+
+      <section class="viral-card viral-card--quiet" aria-labelledby="full-results-heading">
+        <div class="viral-card-frame">
+          <div class="viral-card-body">
+            <div class="section-head-row">
+              <h2 id="full-results-heading" class="section-heading section-heading--sm">FINAL RANKING</h2>
+            </div>
+            <ol id="final-standings-list" class="leaderboard-list"></ol>
+            <div id="awards-strip" class="awards-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="podium-actions">
+        <button type="button" id="rematch-btn" class="btn btn--carmine btn--lg" hidden>
+          Play Again
+        </button>
+        <button type="button" id="exit-to-home-btn" class="btn btn--neutral btn--lg">
+          Exit
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIALOG 1: QR CODE & ROOM INVITE -->
+  <dialog id="qr-dialog" closedby="any" aria-labelledby="qr-dialog-title">
+    <div class="viral-card viral-card--featured" style="--card-color: var(--brand-sky);">
+      <div class="viral-card-frame">
+        <div class="viral-card-body viral-card-body--center">
+          <div class="dialog-top-row">
+            <h1 id="qr-dialog-title" class="section-heading section-heading--sm section-heading--themed">INVITE PLAYERS</h1>
+            <form method="dialog">
+              <button type="submit" value="close" class="icon-close-btn" aria-label="Close invite dialog">×</button>
+            </form>
+          </div>
+          <p class="section-copy">Scan with any phone camera or type the 4-letter code:</p>
+          <div class="qr-frame">
+            <div id="qr-svg-target" class="qr-box"></div>
+            <div id="qr-room-code" class="qr-code-stamp">----</div>
+          </div>
+          <p id="qr-url-display" class="qr-url-text"></p>
+          <div class="dialog-actions">
+            <button type="button" id="copy-link-btn" class="btn btn--sky-solid btn--flex" autofocus>Copy Link</button>
+            <button type="button" id="native-share-btn" class="btn btn--neutral" hidden>Share</button>
+          </div>
+        </div>
+        <div class="viral-card-band">
+          <strong>Instant join:</strong> Works on 4G, 5G, and Wi-Fi.
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 2: CUSTOM +/- FOLLOWERS -->
+  <dialog id="custom-delta-dialog" closedby="any" aria-labelledby="custom-delta-title">
+    <div class="viral-card viral-card--featured" id="custom-modal-card" style="--card-color: var(--brand-plum);">
+      <div class="viral-card-frame">
+        <div class="viral-card-body">
+          <div class="dialog-top-row">
+            <h1 id="custom-delta-title" class="section-heading section-heading--sm section-heading--themed">CUSTOM AMOUNT</h1>
+            <form method="dialog">
+              <button type="submit" value="cancel" class="icon-close-btn" aria-label="Close custom amount dialog">×</button>
+            </form>
+          </div>
+
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" data-preset="200">200</button>
+            <button type="button" class="chip-btn" data-preset="400">400</button>
+            <button type="button" class="chip-btn" data-preset="700">700</button>
+            <button type="button" class="chip-btn" data-preset="1000">1,000</button>
+            <button type="button" class="chip-btn" data-preset="2000">2,000</button>
+          </div>
+
+          <form id="custom-delta-form" class="stack-form">
+            <div class="field">
+              <label for="custom-amount-input">Followers</label>
+              <input
+                id="custom-amount-input"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="100000"
+                step="50"
+                value="200"
+                autofocus
+                required
+              >
+            </div>
+            <div class="field">
+              <label for="custom-note-input">Card note (optional)</label>
+              <input
+                id="custom-note-input"
+                type="text"
+                maxlength="28"
+                placeholder="e.g. Algorithm update"
+              >
+            </div>
+            <div class="custom-split-btns">
+              <button type="button" id="apply-custom-loss-btn" class="btn btn--carmine btn--flex">
+                − Lose
+              </button>
+              <button type="button" id="apply-custom-gain-btn" class="btn btn--char-fill btn--flex">
+                + Gain
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="viral-card-band">
+          <strong>Event cards:</strong> Apply special bonuses or penalties.
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 3: CONFIRMATION MODAL -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="viral-card viral-card--quiet">
+      <div class="viral-card-frame">
+        <div class="viral-card-body viral-card-body--center">
+          <div class="dialog-top-row">
+            <h1 id="confirm-dialog-title" class="section-heading section-heading--sm">CONFIRM</h1>
+            <form method="dialog">
+              <button type="submit" value="cancel" class="icon-close-btn" aria-label="Close confirmation dialog">×</button>
+            </form>
+          </div>
+          <p id="confirm-dialog-message" class="section-copy"></p>
+          <form method="dialog" class="dialog-actions">
+            <button type="submit" value="cancel" class="btn btn--neutral btn--flex" autofocus>Cancel</button>
+            <button type="submit" value="confirm" id="confirm-dialog-ok" class="btn btn--carmine btn--flex">Confirm</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js?v=8"></script>
+</body>
+</html>

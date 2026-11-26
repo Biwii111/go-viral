@@ -1,0 +1,15 @@
+{
+  "name": "go-viral-companion",
+  "version": "1.0.0",
+  "description": "Real-time mobile subscriber counter companion web app for the Go Viral board game (3-6 players)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "share": "node share.js",
+    "dev": "node --watch server.js"
+  }
+}

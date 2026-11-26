@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: go-viral
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production

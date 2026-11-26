@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server.js",
     "share": "node share.js",
+    "deploy": "npx wrangler deploy",
     "dev": "node --watch server.js"
   }
 }

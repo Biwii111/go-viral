@@ -1,5 +1,5 @@
 {
-  "name": "go-viral",
+  "name": "compteur",
   "main": "worker.js",
   "compatibility_date": "2026-04-01",
   "assets": {
